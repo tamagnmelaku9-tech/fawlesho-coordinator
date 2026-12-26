@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { realtimeBus } from './realtimeBus.ts';
@@ -44,6 +45,9 @@ let initialized = false;
 function getDbFilePath(): string {
   const configured = process.env.FAWLESHO_SQLITE_PATH?.trim();
   if (configured) return path.resolve(configured);
+  if (process.env.VERCEL) {
+    return path.join(os.tmpdir(), 'fawlesho-shared.sqlite');
+  }
   return path.resolve(process.cwd(), 'data', 'fawlesho-shared.sqlite');
 }
 
