@@ -9,6 +9,11 @@ async function getStore(): Promise<StoreImpl> {
   if (isSupabaseConfigured()) {
     return supabaseStore as unknown as StoreImpl;
   }
+  if (process.env.VERCEL) {
+    throw new Error(
+      'Supabase is not configured. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel Project Settings -> Environment Variables and redeploy.',
+    );
+  }
   if (!cachedSqliteStore) {
     const mod = await import('./sqliteStore.ts');
     cachedSqliteStore = mod.sqliteStore;
@@ -16,8 +21,13 @@ async function getStore(): Promise<StoreImpl> {
   return cachedSqliteStore;
 }
 
-export function getActiveStorageMode(): 'SUPABASE_REALTIME' | 'SQLITE_SHARED_HUB' {
-  return isSupabaseConfigured() ? 'SUPABASE_REALTIME' : 'SQLITE_SHARED_HUB';
+export function getActiveStorageMode():
+  | 'SUPABASE_REALTIME'
+  | 'SQLITE_SHARED_HUB'
+  | 'SUPABASE_ENV_MISSING' {
+  if (isSupabaseConfigured()) return 'SUPABASE_REALTIME';
+  if (process.env.VERCEL) return 'SUPABASE_ENV_MISSING';
+  return 'SQLITE_SHARED_HUB';
 }
 
 export const ensureSeeded = async () => (await getStore()).ensureSeeded();
@@ -70,7 +80,6 @@ export const listSyncEvents = async () => (await getStore()).listSyncEvents();
 
 export const listIssueReports = async () => (await getStore()).listIssueReports();
 
-// Driver App Shared Methods
 export const getOrCreateDriverByAuth = async (
   userId: string,
   defaultName: string,

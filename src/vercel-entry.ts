@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createCoordinatorApp } from '../src/app.ts';
+import { createCoordinatorApp } from './app.ts';
 
 let appPromise: ReturnType<typeof createCoordinatorApp> | null = null;
 

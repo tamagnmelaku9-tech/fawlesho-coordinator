@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import { realtimeBus } from './realtimeBus.ts';
 import {
   buildSeedDrivers,
@@ -53,9 +54,11 @@ function getDbFilePath(): string {
 
 function getDb(): DatabaseSync {
   if (!sqliteDb) {
+    const require = createRequire(import.meta.url);
+    const { DatabaseSync: SqliteDatabaseSync } = require('node:sqlite') as typeof import('node:sqlite');
     const dbPath = getDbFilePath();
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-    sqliteDb = new DatabaseSync(dbPath);
+    sqliteDb = new SqliteDatabaseSync(dbPath);
     sqliteDb.exec('PRAGMA journal_mode = WAL;');
     sqliteDb.exec('PRAGMA foreign_keys = ON;');
   }
