@@ -63,7 +63,11 @@ const VALID_ISSUE_CATEGORIES = new Set([
 ]);
 
 export async function createCoordinatorApp(): Promise<express.Express> {
-  await ensureSeeded();
+  try {
+    await ensureSeeded();
+  } catch (err) {
+    console.error('Initial seed check failed:', err);
+  }
 
   const app = express();
   app.use((req, res, next) => {
